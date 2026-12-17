@@ -1,17 +1,51 @@
 
 # Jenkins QA Automation Demo
 
-I used the Jenkins API to set up a multi-configuration project, then used Selenium to verify how Jenkins displayed that configuration. This case study follows my contribution to a shared QA automation framework from acceptance criteria through a passing CI run and a request for peer review.
+I turned a Jenkins configuration user story into automated checks for a shared QA framework. I used the Jenkins API to prepare the job configuration, Selenium to verify what users see, and Allure to connect the result back to the test case. This case study shows the test design, code, and pull request evidence.
 
 [Watch the demo on YouTube](https://www.youtube.com/watch?v=LCbZNG4T5P0)
 
-## What I tested
+## From acceptance criteria to test coverage
 
-**US_04.007 · TC_04.007.06** — When a Jenkins multi-configuration project has a build timeout configured, **Configure → Environment** should display **“Terminate a build if it’s stuck”** as selected.
+**US_04.007** covers the Environment section of a Jenkins multi-configuration project. The work included checking that the section is visible, verifying configuration options, and checking what happens after Save.
 
-## API setup and UI verification
+| Coverage | What the test verifies |
+| --- | --- |
+| **TC_04.007.01 · Environment visibility** | The Configure page displays the Environment section. |
+| **TC_04.007.06 · Build timeout** | After the project is created with a timeout configured, the UI shows **“Terminate a build if it’s stuck”** as selected. |
+| **TC_04.007.07 · Save and navigation** | A selected option can be saved, and the flow returns from Configure to the project page. |
 
-I used a Pytest fixture to create the project through the team's Jenkins API helper. The XML supplied the timeout configuration before the browser opened the page, so the UI test could focus on one assertion.
+The timeout scenario is the focus of **PR #916**. The Save scenario and parameterized checks below show additional coverage from the local project.
+
+**Jenkins Configure · Environment options for a multi-configuration project**
+
+<!-- Insert the Jenkins Environment screenshot here. -->
+
+## Framework structure
+
+These are the relevant files in the original team repository.
+
+```text
+JenkinsQA_Python_2025_spring/
+├── pages/
+│   ├── main_page.py
+│   ├── multi_config_project_page.py
+│   └── multi_config_project_config_page.py
+└── tests/
+    └── api/
+        ├── steps/
+        └── tests_ui/
+            └── multiconfig_config/
+                ├── data.py
+                ├── conftest.py
+                └── test_environment_visible.py
+```
+
+`data.py` defines the XML job configuration. `conftest.py` passes it to the shared Jenkins API helper. The Page Objects handle navigation and expose the configuration controls. The test asserts the observable state and records the check in Allure.
+
+## API setup and browser verification
+
+I used a fixture to create a project with the timeout already configured. That kept the test focused on whether the Jenkins UI correctly reflected the stored configuration.
 
 ```python
 @pytest.fixture
@@ -22,7 +56,7 @@ def create_multiconfig_project_with_env_options_terminate_build_api(jenkins_step
     )
 ```
 
-I reused the framework’s Page Objects to navigate to Configure and check the actual checkbox state. Allure recorded the assertion as a named step and linked the test to its GitHub issue.
+The test follows the project's Page Objects from the Jenkins main page to Configure. The named Allure step makes the assertion easy to identify in the report.
 
 ```python
 @allure.title("Verify the build timeout checkbox is selected")
@@ -39,14 +73,47 @@ def test_terminate_build_selected(
         )
 ```
 
-The excerpts are lightly edited for readability and use the original team framework’s helpers.
+**Local Pytest run in PyCharm · `test_terminate_build_selected` passed**
 
-## CI and code review
+<!-- Insert the PyCharm screenshot showing “Tests passed: 1 of 1 test”. -->
 
-I ran the test locally, opened **PR #916**, and requested peer review. Both GitHub Actions checks passed. The required review approvals were pending when the demo was recorded.
+## Extending coverage with parametrization
 
-**Tools** — Jenkins, Python, Pytest, Selenium WebDriver, Page Object Model, Allure, and GitHub Actions
+The local suite also contains a parameterized Save flow for five Environment options: workspace cleanup, secret text or files, console timestamps, published build scans, and build timeout.
 
+Each case supplies its own API fixture and checkbox locator. Pytest gives each case a readable ID, and the test sets an option-specific Allure title. The same test body checks the selected state, clicks Save, and verifies that Jenkins leaves the Configure URL.
+
+```python
+@pytest.mark.parametrize(
+    "title, fixture_name, locator_name",
+    CASES,
+    ids=[case[0] for case in CASES],
+)
+```
+
+```python
+request.getfixturevalue(fixture_name)
+allure.dynamic.title(f"UI: '{title}' checkbox is selected and config can be saved")
+locator = getattr(config_page.Locators, locator_name)
+```
+
+The excerpts are lightly edited for readability and rely on helpers from the original team framework.
+
+## Reporting, CI, and code review
+
+**Allure · Passing result for TC_04.007.06**
+
+The archived report shows a run of the timeout checkbox scenario with its test case ID, setup, assertion, and teardown. The setup shown in this report creates the project through the UI.
+
+<!-- Paste your existing Allure image line here. -->
+
+**GitHub Actions · PR #916**
+
+I pushed the API-backed version, opened the pull request, and requested peer review. Both GitHub Actions checks passed, including the required Pytest check. Two approving reviews were still required at the time of the screenshot.
+
+<!-- Paste your existing PR #916 image line here. -->
+
+**Tools** — Jenkins, Python, Pytest, Selenium WebDriver, Page Object Model, Allure, PyCharm, Git, and GitHub Actions.
 ## Demo screenshots 
 
 Local Pytest run in PyCharm — 1 test passed (test_terminate_build_selected)
