@@ -49,6 +49,11 @@ I ran the test locally, opened **PR #916**, and requested peer review. Both GitH
 
 ## Demo screenshots 
 
+Local Pytest run in PyCharm — 1 test passed (test_terminate_build_selected)
+
+<img width="818" height="489" alt="Screenshot 2026-12-17 at 9 44 41 AM" src="https://github.com/user-attachments/assets/c71d2975-b040-457d-8e6b-b96706d5b09e" />
+
+
 Allure report — TC_04.007.06 passed
 
 <img width="820" height="488" alt="Screenshot 2026-12-17 at 9 47 30 AM" src="https://github.com/user-attachments/assets/1fd09691-16de-4244-8d3a-d68e503889ac" />
