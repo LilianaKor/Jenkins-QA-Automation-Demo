@@ -45,4 +45,18 @@ The excerpts are lightly edited for readability and use the original team framew
 
 I ran the test locally, opened **PR #916**, and requested peer review. Both GitHub Actions checks passed. The required review approvals were pending when the demo was recorded.
 
-**Tools** — Jenkins, Python, Pytest, Selenium WebDriver, Page Object Model, Allure, and GitHub Actions.
+**Tools** — Jenkins, Python, Pytest, Selenium WebDriver, Page Object Model, Allure, and GitHub Actions
+
+## Demo screenshots 
+
+Allure report — TC_04.007.06 passed
+
+<img width="820" height="488" alt="Screenshot 2026-12-17 at 9 47 30 AM" src="https://github.com/user-attachments/assets/1fd09691-16de-4244-8d3a-d68e503889ac" />
+
+
+PR #916 — both GitHub Actions checks passed
+
+<img width="667" height="444" alt="Screenshot 2026-12-17 at 1 50 57 PM" src="https://github.com/user-attachments/assets/30e2a44d-081c-4ac5-a202-a8609e85d9dc" />
+
+
+
