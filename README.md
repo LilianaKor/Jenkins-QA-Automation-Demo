@@ -1,6 +1,9 @@
 
 # Jenkins QA Automation Demo
 
+<img width="1280" height="640" alt="Jenkins-QA-1" src="https://github.com/user-attachments/assets/ae073324-ef32-40f8-b43d-10a04184c467" />
+
+
 I turned a Jenkins configuration user story into automated checks for a shared QA framework. I used the Jenkins API to prepare the job configuration, Selenium to verify what users see, and Allure to connect the result back to the test case. This case study shows the test design, code, and pull request evidence.
 
 [Watch the demo on YouTube](https://www.youtube.com/watch?v=LCbZNG4T5P0)
